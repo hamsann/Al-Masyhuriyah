@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <!-- =================================================================
+         1. META, JUDUL & INISIALISASI TEMA (FOUC-SAFE)
+         ================================================================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- GANTI JUDUL TAB BROWSER DI SINI -->
+    <title>Komplek IJ Al Masyhuriyah — PP. Al-Munawwir Krapyak Yogyakarta</title>
+
+    <!-- Inisialisasi Tema Terang/Gelap Sebelum Render untuk Mencegah Kedipan (FOUC) -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+
+    <!-- =================================================================
+         2. LIBRARY EKSTERNAL (TAILWIND, GOOGLE FONTS, LUCIDE ICONS)
+         ================================================================= -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Memuat Font Montserrat dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Memuat Ikon Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Konfigurasi Warna, Mode Gelap & Font Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // Font utama untuk seluruh teks biasa, paragraf, tombol, navigasi, jadwal, dan footer
+                        sans: ['"Montserrat"', 'sans-serif'],
+                        // Font khusus untuk seluruh teks headline
+                        headline: ['"The Seasons"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: '#359f7d',
+                            primaryHover: '#2b8568',
+                            primarySoft: '#edf8f4',
+                            dark: '#0F172A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- =================================================================
+         3. STYLE KUSTOM (BERURUTAN SESUAI TAMPILAN ATAS KE BAWAH)
+         ================================================================= -->
+    <style>
+        /* (a) Font & Global Typography */
+        @font-face {
+            font-family: 'The Seasons';
+            src: url('fonts/TheSeasons.ttf') format('truetype'),
+                 url('TheSeasons.ttf') format('truetype');
+            font-weight: 400 800;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0em;
+            word-spacing: 0.04em;
+            line-height: 1.65;
+        }
+
+        h1, h2, h3, h4, #modal-judul, .font-headline {
+            font-family: 'The Seasons', Georgia, serif;
+            letter-spacing: -0.001em;
+            word-spacing: 0.06em;
+            line-height: 1.15;
+        }
+
+        /* (b) Header/Navbar & Mobile Drawer Transitions */
+        .nav-pill-link {
+            position: relative;
+            transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-pill-link::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 3px;
+            width: 0;
+            height: 2px;
+            border-radius: 9999px;
+            background-color: #359f7d;
+            transform: translateX(-50%);
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-pill-link.active {
+            color: #359f7d;
+            background-color: #edf8f4;
+            font-weight: 700;
+        }
+
+        .dark .nav-pill-link.active {
+            color: #5eead4;
+            background-color: rgba(53, 159, 125, 0.2);
+        }
+
+        .nav-pill-link.active::after {
+            width: 18px;
+        }
+
+        #mobile-menu {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            visibility: hidden;
+            transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.28s ease,
+                        visibility 0.36s;
+        }
+
+        #mobile-menu.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-menu-inner {
+            overflow: hidden;
+        }
+
+        .mobile-link.active {
+            background-color: #edf8f4;
+            color: #359f7d;
+            font-weight: 700;
+        }
+
+        .dark .mobile-link.active {
+            background-color: rgba(53, 159, 125, 0.2);
+            color: #5eead4;
+        }
+
+        /* (c) Beranda 3D Concave Cylindrical Carousel (Tanpa Bayangan) */
+        .cylinder-viewport {
+            position: relative;
+            width: 100%;
+            height: clamp(435px, 43vw, 555px);
+            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+        }
+
+        .cylinder-viewport:active {
+            cursor: grabbing;
+        }
+
+        @media (max-width: 640px) {
+            .cylinder-viewport {
+                height: 292px;
+            }
+        }
+
+        .cylinder-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: hidden;
+        }
+
+        .cylinder-card {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 210px;
+            height: 300px;
+            transform-origin: 0 0;
+            border-radius: 30px;
+            overflow: hidden;
+            background-color: #F1F5F9;
+            box-shadow: none;
+            will-change: transform, opacity;
+            transition: none;
+        }
+
+        .cylinder-card span {
+            font-size: 20px;
+        }
+
+        .dark .cylinder-card {
+            background-color: #1E293B;
+            box-shadow: none;
+        }
+
+        .cylinder-card:hover {
+            box-shadow: none;
+        }
+
+        .cylinder-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        /* (d) Multi-page Hash Routing Transitions */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        .page-view.is-active {
+            display: block;
+            animation: pageFadeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pageFadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .page-view {
+                transform: translateX(0);
+            }
+
+            .page-view.is-active.slide-from-right {
+                animation: slideInFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
+
+            .page-view.is-active.slide-from-left {
+                animation: slideInFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
+        }
+
+        @keyframes slideInFromRight {
+            from {
+                opacity: 0;
+                transform: translateX(80px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInFromLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-80px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* (e) Profil Pondok Dynamic Header, Tab Panels & Sticky Right Navigator */
+        .profil-panel {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .profil-panel.is-active {
+            display: block;
+            animation: profilPanelFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes profilPanelFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profil-nav-btn {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .profil-nav-btn.is-active {
+            background-color: #edf8f4;
+            color: #359f7d;
+            border-color: #359f7d;
+            font-weight: 700;
+        }
+
+        .dark .profil-nav-btn.is-active {
+            background-color: rgba(53, 159, 125, 0.2);
+            color: #5eead4;
+            border-color: #359f7d;
+        }
+
+        /* (f) Jadwal Row Transitions */
+        .schedule-row {
+            transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease;
+        }
+
+        /* (g) Bidirectional Scroll-Reveal, Parallax & Reduced Motion */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.08s; }
+        .reveal-delay-2 { transition-delay: 0.16s; }
+        .reveal-delay-3 { transition-delay: 0.24s; }
+        .reveal-delay-4 { transition-delay: 0.32s; }
+
+        .parallax-layer {
+            will-change: transform;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-on-scroll {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+
+            .parallax-layer {
+                transform: none !important;
+            }
+
+            .page-view.is-active,
+            .page-view.is-active.slide-from-right,
+            .page-view.is-active.slide-from-left {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+
+    <!-- Sub menu Informasi -->
+    <style>
+        .menu-informasi { position: relative; }
+        .menu-informasi-isi { position: absolute; top: 100%; right: 0; padding-top: 10px; z-index: 60; visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0.2s; }
+        .menu-informasi:hover .menu-informasi-isi,
+        .menu-informasi:focus-within .menu-informasi-isi { visibility: visible; opacity: 1; }
+        .sub-informasi { position: sticky; top: var(--tinggi-header, 64px); z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 12px; margin-bottom: 24px; background: #fff; }
+        .tombol-info { flex: 1 1 0; max-width: 200px; text-align: center; padding: 10px 8px; border-radius: 999px; border: 1px solid #e2e8f0; font-size: 13px; font-weight: 700; }
+        .tombol-info[aria-current="page"] { background: #359f7d; border-color: #359f7d; color: #fff; }
+        .dark .sub-informasi { background: #020617; }
+        .dark .tombol-info { border-color: #334155; color: #e2e8f0; }
+    </style>
+
+    <!-- Gaya halaman Struktur Kepengurusan -->
+    <style>
+        /* overflow-x: clip tetap memotong ke samping tanpa mematikan sticky */
+        body, main {
+            overflow-x: clip !important;
+        }
+        /* navigasi sub-halaman Profil: satu baris, menempel di bawah header */
+        #profil-pondok .grid.lg\:grid-cols-12 {
+            display: block;
+        }
+        #profil-pondok aside {
+            position: sticky;
+            top: var(--tinggi-header, 64px);
+            z-index: 30;
+            margin: 0 calc(50% - 50vw) 24px;
+            padding: 10px 12px;
+            background: #fff;
+        }
+        .dark #profil-pondok aside {
+            background: #020617;
+        }
+        #profil-pondok aside > div {
+            border: 0;
+            background: transparent;
+            padding: 0;
+        }
+        #profil-pondok aside > div > span {
+            display: none;
+        }
+        #profil-pondok aside nav {
+            flex-direction: row;
+            justify-content: center;
+            gap: 8px;
+            overflow: visible;
+            padding: 0;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        #profil-pondok .profil-nav-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            justify-content: center;
+            text-align: center;
+            white-space: normal;
+            line-height: 1.25;
+        }
+        @media (max-width: 520px) {
+            #profil-pondok .profil-nav-btn {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+            #profil-pondok .profil-nav-btn svg, #profil-pondok .profil-nav-btn i {
+                display: none;
+            }
+        }
+        #profil-pondok:has(#profil-pengasuh-pengurus-tab.is-active) {
+            padding-bottom: 0;
+        }
+        #animasi-divisi {
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            color: #353535;
+        }
+        .dark #animasi-divisi {
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-slate-950 text-brand-dark dark:text-slate-100 font-sans antialiased selection:bg-brand-primary selection:text-white transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- =================================================================
+         HEADER / NAVBAR UTAMA
+         ================================================================= -->
+    <header id="main-header" class="sticky top-0 z-50 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-200 dark:border-slate-700 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-3 h-20">
+                <!-- Logo & Identitas Pondok -->
+                <a href="#beranda" data-nav="beranda" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+                    <img src="logo.png"
+                         alt="Logo Komplek IJ Al Masyhuriyah"
+                         class="h-9 sm:h-10 w-auto object-contain shrink-0">
+                    <div class="min-w-0">
+                        <span class="block font-headline font-bold text-base sm:text-lg lg:text-xl text-brand-dark dark:text-white tracking-tight leading-none whitespace-nowrap">
+                            Komplek IJ Al Masyhuriyah
+                        </span>
+                        <span class="block text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 whitespace-nowrap">
+                            PP. Al-Munawwir Krapyak Yogyakarta
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Navigasi Desktop (Pill Style) -->
+                <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5 px-2 py-1.5 rounded-full bg-slate-50/80 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800">
+                    <a href="#beranda" data-nav="beranda" class="nav-pill-link active px-3.5 py-2 rounded-full text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-brand-dark dark:hover:text-white whitespace-nowrap">Beranda</a>
+                    <a href="#profil-pondok" data-nav="profil-pondok" class="nav-pill-link px-3.5 py-2 rounded-full text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-brand-dark dark:hover:text-white whitespace-nowrap">Profil Pondok</a>
+                    <a href="#berita" data-nav="berita" class="nav-pill-link px-3.5 py-2 rounded-full text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-brand-dark dark:hover:text-white whitespace-nowrap">Berita</a>
+                    <a href="#jadwal" data-nav="jadwal" class="nav-pill-link px-3.5 py-2 rounded-full text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-brand-dark dark:hover:text-white whitespace-nowrap">Jadwal</a>
+                    <div class="menu-informasi">
+                        <a href="#informasi" data-nav="informasi" class="nav-pill-link px-3.5 py-2 rounded-full text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-brand-dark dark:hover:text-white whitespace-nowrap">Informasi</a>
+                        <div class="menu-informasi-isi">
+                            <div class="p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg">
+                                <a href="#informasi/psb" class="block px-4 py-2 rounded-xl text-[13px] font-medium whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Informasi PSB</a>
+                                <a href="#informasi/kontak" class="block px-4 py-2 rounded-xl text-[13px] font-medium whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Contact Person</a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Aksi Desktop: Toggle Tema & Hubungi Pengurus -->
+                <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+                    <button type="button" data-theme-toggle aria-label="Ganti Mode Terang atau Gelap" title="Ganti Mode Terang / Gelap" class="w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand-primary/60 dark:hover:border-brand-primary text-slate-700 dark:text-amber-300 flex items-center justify-center shadow-2xs transition active:scale-95">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    </button>
+                    <a href="https://wa.me/6289517108818?text=Assalamu'alaikum%20Pengurus%20Komplek%20IJ%20Al%20Masyhuriyah%20PP.%20Al-Munawwir%20Krapyak,%20saya%20ingin%20bertanya%20seputar%20pondok."
+                       target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand-primary/50 dark:hover:border-brand-primary shadow-2xs text-xs font-bold text-brand-dark dark:text-white whitespace-nowrap transition group">
+                        <span>Hubungi Pengurus</span>
+                        <span class="w-7 h-7 rounded-full bg-brand-primary group-hover:bg-brand-primaryHover text-white flex items-center justify-center transition transform group-hover:rotate-12">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Aksi Mobile: Toggle Tema & Tombol Hamburger -->
+                <div class="flex lg:hidden items-center gap-2 shrink-0">
+                    <button type="button" data-theme-toggle aria-label="Ganti Mode Terang atau Gelap" class="p-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-amber-300 hover:border-brand-primary active:scale-95 transition">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    </button>
+                    <button id="mobile-menu-btn" aria-label="Buka Menu" aria-expanded="false" class="p-2.5 rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition shrink-0">
+                        <i id="icon-menu-open" data-lucide="menu" class="w-6 h-6"></i>
+                        <i id="icon-menu-close" data-lucide="x" class="w-6 h-6 hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer Navigasi Mobile -->
+        <div id="mobile-menu" class="lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 shadow-lg">
+            <div class="mobile-menu-inner px-4 sm:px-6">
+                <div class="pt-2 pb-6 space-y-1">
+                    <a href="#beranda" data-nav="beranda" class="mobile-link active flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 transition">
+                        <span>Beranda</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-primary opacity-0 transition-opacity mobile-dot"></span>
+                    </a>
+                    <a href="#profil-pondok" data-nav="profil-pondok" class="mobile-link flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 transition">
+                        <span>Profil Pondok</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-primary opacity-0 transition-opacity mobile-dot"></span>
+                    </a>
+                    <a href="#berita" data-nav="berita" class="mobile-link flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 transition"><span>Berita</span><span class="w-1.5 h-1.5 rounded-full bg-brand-primary opacity-0 transition-opacity mobile-dot"></span></a>
+                    <a href="#jadwal" data-nav="jadwal" class="mobile-link flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 transition">
+                        <span>Jadwal</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-primary opacity-0 transition-opacity mobile-dot"></span>
+                    </a>
+                    <a href="#informasi" data-nav="informasi" class="mobile-link flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 transition">
+                        <span>Informasi</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-primary opacity-0 transition-opacity mobile-dot"></span>
+                    </a>
+                    <a href="#informasi/psb" class="menu-hp-informasi block pl-8 pr-4 py-2 rounded-2xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900">Informasi PSB</a>
+                    <a href="#informasi/kontak" class="menu-hp-informasi block pl-8 pr-4 py-2 rounded-2xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900">Contact Person</a>
+                    <div class="pt-3">
+                        <a href="https://wa.me/6289517108818?text=Assalamu'alaikum%20Pengurus%20Komplek%20IJ%20Al%20Masyhuriyah%20PP.%20Al-Munawwir%20Krapyak,%20saya%20ingin%20bertanya%20seputar%20pondok."
+                           target="_blank" rel="noopener noreferrer"
+                           class="flex items-center justify-between w-full pl-5 pr-2 py-2 rounded-full bg-brand-dark dark:bg-brand-primary hover:bg-slate-800 dark:hover:bg-brand-primaryHover text-white text-sm font-bold transition">
+                            <span>Hubungi Pengurus</span>
+                            <span class="w-8 h-8 rounded-full bg-brand-primary dark:bg-white/20 flex items-center justify-center">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =================================================================
+         KONTEN UTAMA (MULTI-PAGE HASH ROUTING)
+         ================================================================= -->
+    <main class="flex-1 overflow-x-hidden">
+
+        <!-- =============================================================
+             HALAMAN 1: BERANDA (#beranda)
+             ============================================================= -->
+        <section id="beranda" class="page-view is-active pt-12 sm:pt-16 pb-16 sm:pb-24 bg-white dark:bg-slate-950 overflow-hidden transition-colors duration-300">
+            <!-- Hero Text -->
+            <div id="hero-parallax" class="parallax-layer w-full max-w-none mx-auto px-4 sm:px-6 text-center">
+                <h1 class="reveal-on-scroll font-headline text-4xl sm:text-5xl lg:text-[60px] font-bold text-brand-dark dark:text-white tracking-tight leading-[1.15] mb-5">
+                    Kehidupan &amp; Kegiatan<br>Santri di Pondok
+                </h1>
+                <p class="reveal-on-scroll reveal-delay-1 text-center text-slate-500 dark:text-slate-400 text-sm sm:text-base max-w-4xl mx-auto leading-relaxed mb-8">
+                    Membina santri mahasiswa berakhlakul karimah, berwawasan luas, dan mandiri di lingkungan PP. Al-Munawwir Krapyak Yogyakarta melalui pengajian Kitab, Al-Qur'an, diskusi ilmiah, serta integrasi ilmu agama dan dunia perkuliahan.
+                </p>
+                <div class="reveal-on-scroll reveal-delay-2 flex justify-center mb-4">
+                    <a href="#profil-pondok" data-nav="profil-pondok" class="inline-flex items-center gap-3.5 pl-6 pr-2 py-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand-primary/60 shadow-xs hover:shadow transition group">
+                        <span class="text-xs sm:text-sm font-bold text-brand-dark dark:text-white">Profil Pondok</span>
+                        <span class="w-9 h-9 rounded-full bg-brand-primary group-hover:bg-brand-primaryHover text-white flex items-center justify-center transition transform group-hover:translate-x-0.5">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Galeri 3D Carousel -->
+            <div id="gallery-parallax" class="parallax-layer reveal-on-scroll reveal-delay-2 relative w-full my-2 sm:my-4">
+                <div id="cylinder-viewport" class="cylinder-viewport" aria-label="Galeri Foto Kegiatan Santri Komplek IJ Al Masyhuriyah">
+                    <div id="cylinder-stage" class="cylinder-stage"></div>
+                </div>
+                <div class="flex items-center justify-center gap-4 mt-1">
+                    <button id="btn-nudge-left" aria-label="Geser Kiri" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-400 hover:text-brand-dark dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-500 flex items-center justify-center transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Geser atau klik foto untuk melihat detail kegiatan santri</span>
+                    <button id="btn-nudge-right" aria-label="Geser Kanan" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-400 hover:text-brand-dark dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-500 flex items-center justify-center transition">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Pilar Utama (#01 - #04) -->
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 mt-10 sm:mt-14">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center">
+                    <div class="reveal-on-scroll reveal-delay-1 p-2">
+                        <span class="block text-brand-primary font-bold text-xs sm:text-sm mb-1.5">#01</span>
+                        <h2 class="font-headline text-slate-800 dark:text-slate-100 font-semibold text-base sm:text-lg">Tahfidz &amp; Binadzor</h2>
+                    </div>
+                    <div class="reveal-on-scroll reveal-delay-2 p-2">
+                        <span class="block text-brand-primary font-bold text-xs sm:text-sm mb-1.5">#02</span>
+                        <h2 class="font-headline text-slate-800 dark:text-slate-100 font-semibold text-base sm:text-lg">Mengaji Kitab</h2>
+                    </div>
+                    <div class="reveal-on-scroll reveal-delay-3 p-2">
+                        <span class="block text-brand-primary font-bold text-xs sm:text-sm mb-1.5">#03</span>
+                        <h2 class="font-headline text-slate-800 dark:text-slate-100 font-semibold text-base sm:text-lg">Adab &amp; Kemandirian</h2>
+                    </div>
+                    <div class="reveal-on-scroll reveal-delay-4 p-2">
+                        <span class="block text-brand-primary font-bold text-xs sm:text-sm mb-1.5">#04</span>
+                        <h2 class="font-headline text-slate-800 dark:text-slate-100 font-semibold text-base sm:text-lg">Khidmah &amp; Kebersamaan</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+             HALAMAN 3: BERITA & AGENDA KOMPLEK (#berita)
+             ============================================================= -->
+        <section id="berita" class="page-view py-14 sm:py-20 bg-white dark:bg-slate-950 transition-colors duration-300">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal-on-scroll text-center w-full max-w-none mx-auto mb-12 sm:mb-14">
+                    <span class="text-brand-primary font-bold text-xs sm:text-sm tracking-wide uppercase">Kabar &amp; Informasi</span>
+                    <h1 class="font-headline text-3xl sm:text-5xl font-bold text-brand-dark dark:text-white tracking-tight mt-2 mb-3">Berita &amp; Agenda Komplek</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm sm:text-base max-w-4xl mx-auto">Informasi terbaru seputar kegiatan, pengajian, dan agenda santri Komplek IJ Al Masyhuriyah PP. Al-Munawwir Krapyak Yogyakarta.</p>
+                </div>
+
+                <!-- Grid Kartu Berita: diisi otomatis dari dataBerita -->
+                <div id="daftar-berita" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- Detail satu berita (#berita/judul-berita) -->
+        <section id="detail-berita" class="page-view py-10 sm:py-14 bg-white dark:bg-slate-950 transition-colors duration-300">
+            <article class="max-w-3xl mx-auto px-4 sm:px-6">
+                <a href="#berita" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary mb-6">&larr; Semua berita</a>
+                <span id="detail-meta" class="block text-brand-primary font-bold text-xs uppercase tracking-wide"></span>
+                <h1 id="detail-judul" class="font-headline text-3xl sm:text-4xl font-bold text-brand-dark dark:text-white mt-2 mb-6"></h1>
+                <img id="detail-foto" alt="" class="w-full aspect-[16/10] object-cover rounded-3xl mb-6">
+                <div id="detail-isi" class="space-y-4 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300"></div>
+            </article>
+        </section>
+
+        <!-- =============================================================
+             HALAMAN 2: PROFIL PONDOK (#profil-pondok)
+             ============================================================= -->
+        <section id="profil-pondok" class="page-view py-14 sm:py-20 bg-white dark:bg-slate-950 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Header Dinamis Profil Pondok -->
+                <div id="profil-header" class="reveal-on-scroll text-center w-full max-w-none mx-auto mb-10 sm:mb-14 transition-opacity duration-300">
+                    <span id="profil-header-badge" class="text-brand-primary font-bold text-xs sm:text-sm tracking-wide uppercase">Sejarah Pondok Pesantren</span>
+                    <h1 id="profil-header-title" class="font-headline text-3xl sm:text-5xl font-bold text-brand-dark dark:text-white tracking-tight mt-2 mb-3">
+                        Rumah Kedua di Tanah Rantau, Kisah di Balik<br>Komplek IJ Al Masyhuriyah
+                    </h1>
+                    <p id="profil-header-desc" class="text-slate-500 dark:text-slate-400 text-sm sm:text-base max-w-5xl mx-auto">
+                        Menjadi mahasiswa sekaligus santri bukanlah perjalanan yang mudah. Ada tantangan akademik di kampus, dan ada pula tempaan spiritual serta kebersamaan di asrama. Sejak pertama kali didirikan, Komplek IJ Al Masyhuriyah lahir dengan satu niat tulus: menjadi oase dan keluarga kedua bagi para perantau yang sedang menuntut ilmu.
+                    </p>
+                </div>
+
+                <!-- Layout 2 Kolom: Navigator Sticky Kanan + Panel Konten Kiri -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Navigator Kanan (Sticky) -->
+                    <aside class="lg:col-span-3 lg:order-2 lg:sticky lg:top-28">
+                        <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 p-3 sm:p-4">
+                            <span class="hidden lg:block px-3 pb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-200/70 dark:border-slate-800 mb-2">Navigasi Profil</span>
+                            <nav aria-label="Navigasi Profil Pondok" class="flex flex-row lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0">
+                                <button type="button" data-profil-tab="sejarah" aria-pressed="true" class="profil-nav-btn is-active flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-semibold whitespace-nowrap text-left w-auto lg:w-full shrink-0 hover:border-brand-primary/50">
+                                    <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+                                    <span>Sejarah</span>
+                                </button>
+                                <button type="button" data-profil-tab="visi-misi" aria-pressed="false" class="profil-nav-btn flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-semibold whitespace-nowrap text-left w-auto lg:w-full shrink-0 hover:border-brand-primary/50">
+                                    <i data-lucide="compass" class="w-4 h-4 shrink-0"></i>
+                                    <span>Visi &amp; Misi</span>
+                                </button>
+                                <button type="button" data-profil-tab="pengasuh-pengurus-tab" aria-pressed="false" class="profil-nav-btn flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-semibold whitespace-nowrap text-left w-auto lg:w-full shrink-0 hover:border-brand-primary/50">
+                                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                                    <span>Struktur Kepengurusan</span>
+                                </button>
+                            </nav>
+                        </div>
+                    </aside>
+
+                    <!-- Panel Konten Kiri -->
+                    <div class="lg:col-span-9 lg:order-1">
+                        <!-- Panel 1: Sejarah -->
+                        <div id="profil-sejarah" class="profil-panel is-active">
+                            <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 bg-white dark:bg-slate-900 shadow-2xs">
+                                <h2 class="font-headline text-2xl sm:text-3xl font-bold text-brand-dark dark:text-white mb-4">Sejarah &amp; Perkembangan Pondok</h2>
+                                <div class="space-y-4 text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed text-justify">
+                                    <p>Komplek IJ Al Masyhuriyah Pondok Pesantren Al-Munawwir Krapyak Kulon Panggungharjo Sewon Bantul berdiri pada tahun 2006, sesaat sebelum terjadi musibah gempa bumi yang melanda wilayah Kabupaten Bantul dan sekitarnya pada tahun 2006. Pada mulanya pesantren ini merupakan bagian dari komplek otonom dari Pondok Pesantren Al-Munawwir Krapyak dan bernama Komplek IJ Al Masyhuriyyah. Seiring dengan bertambahnya jumlah santri dan untuk lebih mengembangkan potensi santri dan pesantren pada umumnya, maka Komplek IJ Al Masyhuriyyah ini berusaha mandiri dalam pengelolaan pesantren, kemudian didirikanlah pesantren ini dengan nama Komplek IJ Al Masyhuriyah.</p>
+                                    <p>Komplek IJ Al Masyhuriyah PP Al-Munawwir Krapyak adalah sebuah lembaga pendidikan Islam dengan sistem integrasi-interkoneksi antara sistem salaf dan modern. Sistem salaf sebagai identitas pengajaran ilmu agama khususnya Al-Qur’an dan kitab kuning. Sebagai program utama dalam pesantren ini, dalam waktu kurang lebih 4 tahun santri diharapkan telah mampu membaca Al-Qur’an dengan baik dan benar sesuai dengan kaidah ilmu tajwid dan menyelesaikan program tahfidz juz 30. Selain itu juga santri diharapkan mampu membaca dan memahami kitab kuning dengan baik sesuai dengan gramatikal bahasa Arab. Dengan demikian, diharapkan santri mampu untuk menerapkan ilmu agama berdasarkan pembelajaran yang dilaksanakan di pesantren sebagai bekal untuk diaplikasikan di tengah masyarakat sesuai dengan tuntunan zaman.</p>
+                                </div>
+                                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                    <span class="font-bold text-brand-dark dark:text-slate-200">Krapyak, Bantul, Yogyakarta</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Visi & Misi -->
+                        <div id="profil-visi-misi" class="profil-panel">
+                            <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 bg-white dark:bg-slate-900 shadow-2xs space-y-6">
+                                <!-- Kartu VISI (Rata Tengah) -->
+                                <div class="rounded-2xl border-2 border-brand-primary/30 dark:border-brand-primary/40 bg-slate-50/70 dark:bg-slate-800/50 p-6 sm:p-8 text-center">
+                                    <div class="inline-flex items-center justify-center px-6 py-1.5 rounded-full bg-brand-primary text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-4 mx-auto">
+                                        VISI
+                                    </div>
+                                    <p class="text-slate-700 dark:text-slate-200 text-sm sm:text-base leading-relaxed max-w-3xl mx-auto text-center">
+                                        Ikut serta mencerdaskan kehidupan agama dan bangsa serta mengembangkan manusia yang seutuhnya beriman dan bertaqwa kepada Allah SWT, berbudi luhur, berakhlaqul karimah, dan memiliki pengetahuan agama yang luas.
+                                    </p>
+                                </div>
+
+                                <!-- Kartu MISI (Rata Tengah) -->
+                                <div class="rounded-2xl border-2 border-brand-primary/30 dark:border-brand-primary/40 bg-slate-50/70 dark:bg-slate-800/50 p-6 sm:p-8 text-center">
+                                    <div class="inline-flex items-center justify-center px-6 py-1.5 rounded-full bg-brand-primary text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-4 mx-auto">
+                                        MISI
+                                    </div>
+                                    <p class="text-slate-700 dark:text-slate-200 text-sm sm:text-base leading-relaxed max-w-3xl mx-auto text-center">
+                                        Membentuk generasi yang mampu mempelajari dan mengembangkan disiplin keilmuan dalam ilmu agama serta membentuk generasi yang mampu mengamalkan ajaran-ajaran yang terkandung dalam ajaran agama islam.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 3: Pengasuh & Pengurus -->
+                        <div id="profil-pengasuh-pengurus-tab" class="profil-panel">
+                            <div class="space-y-6">
+                                <!-- Pelindung, Penasehat, Pengasuh -->
+                                <div class="max-w-3xl mx-auto">
+                                    <div class="grid grid-cols-3 gap-3 sm:gap-6 items-start">
+                                        <figure class="text-center">
+                                            <!-- FOTO PELINDUNG: ganti src -->
+                                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Crect width='40' height='50' fill='%23e2e8f0'/%3E%3Ccircle cx='20' cy='19' r='8' fill='%2394a3b8'/%3E%3Cpath d='M5 50c0-22 30-22 30 0' fill='%2394a3b8'/%3E%3C/svg%3E" alt="Foto Pelindung" class="w-full aspect-[4/5] object-cover rounded-2xl">
+                                            <figcaption class="mt-3">
+                                                <span class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-brand-primary">Pelindung</span>
+                                                <h3 class="font-headline text-sm sm:text-xl font-bold text-brand-dark dark:text-white leading-snug mt-1">Nama Pelindung</h3>
+                                            </figcaption>
+                                        </figure>
+                                        <figure class="text-center">
+                                            <!-- FOTO PENASEHAT: ganti src -->
+                                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Crect width='40' height='50' fill='%23e2e8f0'/%3E%3Ccircle cx='20' cy='19' r='8' fill='%2394a3b8'/%3E%3Cpath d='M5 50c0-22 30-22 30 0' fill='%2394a3b8'/%3E%3C/svg%3E" alt="Foto Penasehat" class="w-full aspect-[4/5] object-cover rounded-2xl">
+                                            <figcaption class="mt-3">
+                                                <span class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-brand-primary">Penasehat</span>
+                                                <h3 class="font-headline text-sm sm:text-xl font-bold text-brand-dark dark:text-white leading-snug mt-1">Nama Penasehat</h3>
+                                            </figcaption>
+                                        </figure>
+                                        <figure class="text-center">
+                                            <!-- FOTO PENGASUH: ganti src -->
+                                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Crect width='40' height='50' fill='%23e2e8f0'/%3E%3Ccircle cx='20' cy='19' r='8' fill='%2394a3b8'/%3E%3Cpath d='M5 50c0-22 30-22 30 0' fill='%2394a3b8'/%3E%3C/svg%3E" alt="Foto Pengasuh" class="w-full aspect-[4/5] object-cover rounded-2xl">
+                                            <figcaption class="mt-3">
+                                                <span class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-brand-primary">Pengasuh</span>
+                                                <h3 class="font-headline text-sm sm:text-xl font-bold text-brand-dark dark:text-white leading-snug mt-1">Nama Pengasuh</h3>
+                                            </figcaption>
+                                        </figure>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center mt-6 mb-2">PP. Al-Munawwir Krapyak Yogyakarta</p>
+                                    <blockquote class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 italic leading-relaxed text-center">"Ilmu yang bermanfaat lahir dari adab kepada guru, kebersamaan antar-santri, serta keistiqamahan menjaga Al-Qur'an di tengah kesibukan belajar."</blockquote>
+                                </div>
+
+                                <!-- Animasi Divisi -->
+                                <div id="animasi-divisi"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+             HALAMAN 4: JADWAL KEGIATAN SANTRI (#jadwal)
+             ============================================================= -->
+        <section id="jadwal" class="page-view py-14 sm:py-20 bg-white dark:bg-slate-950 transition-colors duration-300">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal-on-scroll w-full max-w-none mx-auto text-center mb-10">
+                    <span class="text-brand-primary font-bold text-xs sm:text-sm tracking-wide uppercase">Rutinitas Pondok Pesantren</span>
+                    <h1 class="font-headline text-3xl sm:text-5xl font-bold text-brand-dark dark:text-white tracking-tight mt-2 mb-3">Jadwal Kegiatan Santri</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm sm:text-base max-w-4xl mx-auto">Pembiasaan disiplin ibadah, mengaji, serta keseimbangan dengan pendidikan sekolah maupun kuliah di Yogyakarta.</p>
+                </div>
+
+                <!-- Filter Tab Waktu -->
+                <div class="reveal-on-scroll reveal-delay-1 flex flex-wrap justify-center gap-2 mb-8" id="schedule-tabs">
+                    <button data-filter="harian" class="tab-btn px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-brand-dark dark:bg-brand-primary text-white transition">Harian</button>
+                    <button data-filter="mingguan" class="tab-btn px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">Mingguan</button>
+                    <button data-filter="bulanan" class="tab-btn px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">Bulanan</button>
+                </div>
+
+                <!-- Daftar Jadwal: harian, mingguan, bulanan -->
+                <div class="reveal-on-scroll reveal-delay-2 rounded-3xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-2xs">
+                    <div class="schedule-row p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition" data-time="harian">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <span class="px-3.5 py-1 rounded-full bg-brand-primarySoft dark:bg-brand-primary/15 text-brand-primary font-bold text-xs whitespace-nowrap">04.15 – 05.45</span>
+                            <div>
+                                <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Shalat Subuh Berjamaah &amp; Mengaji Al-Qur'an</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Jamaah Subuh, pembacaan wirid, serta setoran tahfidz dan binadzor pagi.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 self-end sm:self-center uppercase">Pagi</span>
+                    </div>
+                    <div class="schedule-row p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition" data-time="harian">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <span class="px-3.5 py-1 rounded-full bg-brand-primarySoft dark:bg-brand-primary/15 text-brand-primary font-bold text-xs whitespace-nowrap">05.45 – 07.00</span>
+                            <div>
+                                <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Piket Kebersihan Komplek &amp; Persiapan Aktivitas</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Melatih kemandirian santri menjaga kebersihan kamar, halaman, dan sarapan pagi.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 self-end sm:self-center uppercase">Pagi</span>
+                    </div>
+                    <div class="schedule-row p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition" data-time="harian">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <span class="px-3.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs whitespace-nowrap">07.15 – 14.30</span>
+                            <div>
+                                <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Pendidikan Sekolah / Kuliah</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Santri mengikuti kegiatan belajar di sekolah maupun perguruan tinggi di Yogyakarta.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 self-end sm:self-center uppercase">Siang</span>
+                    </div>
+                    <div class="schedule-row p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition" data-time="harian">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <span class="px-3.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs whitespace-nowrap">15.30 – 17.00</span>
+                            <div>
+                                <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Shalat Ashar &amp; Madrasah Diniyah Sore</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kajian dasar Fiqih, Akhlak, Tajwid, dan Nahwu-Shorof tingkat dasar.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 self-end sm:self-center uppercase">Siang</span>
+                    </div>
+                    <div class="schedule-row p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition" data-time="harian">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <span class="px-3.5 py-1 rounded-full bg-brand-primarySoft dark:bg-brand-primary/15 text-brand-primary font-bold text-xs whitespace-nowrap">18.00 – 19.30</span>
+                            <div>
+                                <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Shalat Maghrib &amp; Sorogan Al-Qur'an</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bimbingan tahsin, makharijul huruf, dan sima'an hafalan Al-Qur'an bersama pembimbing.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 self-end sm:self-center uppercase">Malam</span>
+                    </div>
+                    <div class="schedule-row p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition" data-time="harian">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <span class="px-3.5 py-1 rounded-full bg-brand-primarySoft dark:bg-brand-primary/15 text-brand-primary font-bold text-xs whitespace-nowrap">19.30 – 21.30</span>
+                            <div>
+                                <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Shalat Isya, Pengajian Kitab &amp; Muthola'ah</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bandongan kitab kuning bersama pengasuh, mengulang pelajaran, lalu istirahat malam.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 self-end sm:self-center uppercase">Malam</span>
+                    </div>
+                    <!-- KEGIATAN MINGGUAN: salin baris ini untuk menambah -->
+                    <div class="schedule-row hidden p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4" data-time="mingguan">
+                        <span class="self-start px-3.5 py-1 rounded-full bg-brand-primarySoft dark:bg-brand-primary/15 text-brand-primary font-bold text-xs whitespace-nowrap">Waktu</span>
+                        <div>
+                            <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Kegiatan mingguan belum diisi</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Jadwal akan diumumkan oleh pengurus.</p>
+                        </div>
+                    </div>
+                    <!-- KEGIATAN BULANAN: salin baris ini untuk menambah -->
+                    <div class="schedule-row hidden p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4" data-time="bulanan">
+                        <span class="self-start px-3.5 py-1 rounded-full bg-brand-primarySoft dark:bg-brand-primary/15 text-brand-primary font-bold text-xs whitespace-nowrap">Waktu</span>
+                        <div>
+                            <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base sm:text-lg">Kegiatan bulanan belum diisi</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Jadwal akan diumumkan oleh pengurus.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+             HALAMAN 5: INFORMASI PENDAFTARAN (#informasi)
+             ============================================================= -->
+        <section id="informasi" class="page-view py-14 sm:py-20 bg-white dark:bg-slate-950 transition-colors duration-300">
+            <nav class="sub-informasi" aria-label="Sub halaman Informasi">
+                <a href="#informasi/psb" data-info="psb" class="tombol-info">Informasi PSB</a>
+                <a href="#informasi/kontak" data-info="kontak" class="tombol-info">Contact Person</a>
+            </nav>
+
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal-on-scroll rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 sm:p-10 lg:p-12">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                        <!-- Sub: Informasi PSB -->
+                        <div data-panel-info="psb" class="lg:col-span-12">
+                            <!-- Info & alur pendaftaran -->
+                        <div class="max-w-3xl mx-auto">
+                            <span class="text-brand-primary font-bold text-xs sm:text-sm tracking-wide uppercase">Penerimaan Santri Baru</span>
+                            <h1 class="font-headline text-3xl sm:text-4xl font-bold text-brand-dark dark:text-white tracking-tight mt-2 mb-4">Informasi Pendaftaran Santri Komplek IJ Al Masyhuriyah</h1>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-6">Komplek IJ Al Masyhuriyah (PP. Al-Munawwir Krapyak Yogyakarta) membuka kesempatan bagi calon santri mukim yang ingin memperdalam ilmu agama sembari menempuh pendidikan formal maupun kuliah.</p>
+                            <h2 class="font-headline text-2xl font-bold text-brand-dark dark:text-white mb-4">Alur Pendaftaran</h2>
+                            <ol class="space-y-4 mb-8">
+                                <li class="flex gap-4">
+                                    <span class="shrink-0 w-8 h-8 rounded-full bg-brand-primary text-white font-bold text-sm flex items-center justify-center">1</span>
+                                    <div>
+                                        <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base">Hubungi pengurus</h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">Tanyakan ketersediaan kuota kamar melalui WhatsApp di menu Contact Person.</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-4">
+                                    <span class="shrink-0 w-8 h-8 rounded-full bg-brand-primary text-white font-bold text-sm flex items-center justify-center">2</span>
+                                    <div>
+                                        <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base">Sowan bersama orang tua / wali</h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">Datang ke komplek sesuai jadwal yang disepakati dengan pengurus.</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-4">
+                                    <span class="shrink-0 w-8 h-8 rounded-full bg-brand-primary text-white font-bold text-sm flex items-center justify-center">3</span>
+                                    <div>
+                                        <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base">Isi formulir dan serahkan berkas</h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">Fotokopi KK, KTP/KIA, akta lahir, dan pas foto 3x4 (2 lembar).</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-4">
+                                    <span class="shrink-0 w-8 h-8 rounded-full bg-brand-primary text-white font-bold text-sm flex items-center justify-center">4</span>
+                                    <div>
+                                        <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base">Selesaikan administrasi</h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">Rincian biaya pendaftaran dan syahriah bulanan dijelaskan oleh pengurus.</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-4">
+                                    <span class="shrink-0 w-8 h-8 rounded-full bg-brand-primary text-white font-bold text-sm flex items-center justify-center">5</span>
+                                    <div>
+                                        <h3 class="font-headline font-bold text-brand-dark dark:text-white text-base">Mulai mukim</h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">Santri menempati kamar, mengikuti kegiatan, dan menaati tata tertib pondok.</p>
+                                    </div>
+                                </li>
+                            </ol>
+
+                            <!-- BROSUR: simpan gambarnya sebagai brosur.jpg, satu folder dengan file ini -->
+                            <details>
+                                <summary class="inline-block cursor-pointer px-6 py-3 rounded-full bg-brand-primary text-white text-sm font-bold">Lihat Brosur</summary>
+                                <a href="brosur.jpg" target="_blank" rel="noopener" class="block mt-4">
+                                    <img src="brosur.jpg" alt="Brosur pendaftaran santri baru" loading="lazy" class="w-full rounded-2xl"
+                                         onerror="this.parentElement.outerHTML = '<p class=&quot;mt-4 text-sm&quot;>Brosur belum tersedia.</p>'">
+                                </a>
+                            </details>
+                        </div>
+                        </div>
+
+                        <!-- Sub: Contact Person -->
+                        <div data-panel-info="kontak" class="lg:col-span-12 w-full max-w-xl mx-auto" hidden>
+                            <h1 class="font-headline text-3xl sm:text-4xl font-bold text-center text-brand-dark dark:text-white mb-6">Contact Person</h1>
+                            <div class="space-y-3">
+                            <a href="https://wa.me/6289517108818" target="_blank" rel="noopener noreferrer" class="block p-5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-brand-primary transition">
+                                <span class="block text-xs font-bold uppercase tracking-wide text-brand-primary">WhatsApp 1</span>
+                                <span class="block mt-1 text-base font-bold text-brand-dark dark:text-white break-all">0895-1710-8818</span>
+                            </a>
+                            <!-- WHATSAPP 2: ganti dengan <a href="https://wa.me/62...">nomor</a> -->
+                            <div class="block p-5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-brand-primary transition">
+                                <span class="block text-xs font-bold uppercase tracking-wide text-brand-primary">WhatsApp 2</span>
+                                <span class="block mt-1 text-base font-bold text-brand-dark dark:text-white break-all">Nomor belum diisi</span>
+                            </div>
+                            <a href="mailto:almasyhuriyyah2006@gmail.com" target="_blank" rel="noopener noreferrer" class="block p-5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-brand-primary transition">
+                                <span class="block text-xs font-bold uppercase tracking-wide text-brand-primary">E-mail</span>
+                                <span class="block mt-1 text-base font-bold text-brand-dark dark:text-white break-all">almasyhuriyyah2006@gmail.com</span>
+                            </a>
+                            <a href="https://www.instagram.com/komplek_ij" target="_blank" rel="noopener noreferrer" class="block p-5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-brand-primary transition">
+                                <span class="block text-xs font-bold uppercase tracking-wide text-brand-primary">Instagram</span>
+                                <span class="block mt-1 text-base font-bold text-brand-dark dark:text-white break-all">@komplek_ij</span>
+                            </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================================================================
+         FOOTER (LATAR BATIK YOGYAKARTA 40%)
+         ================================================================= -->
+    <footer class="relative overflow-hidden mt-auto bg-white dark:bg-slate-950 border-t-2 border-slate-200 dark:border-slate-700 pt-14 pb-10 transition-colors duration-300">
+        <!-- Latar Belakang Batik -->
+        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 pointer-events-none"
+             style="background-image: url('e58892c5-d037-48ef-8dfc-8f66009630dd.webp');"
+             aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal-on-scroll grid grid-cols-1 md:grid-cols-12 items-start justify-between gap-8 lg:gap-10 pb-10 border-b border-slate-200 dark:border-slate-800">
+                <!-- Kolom 1: Identitas & Logo -->
+                <div class="md:col-span-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <img src="logo.png" alt="Logo Komplek IJ Al Masyhuriyah" class="h-8 w-auto object-contain shrink-0">
+                        <div>
+                            <span class="block font-headline font-bold text-base text-brand-dark dark:text-white leading-tight">Komplek IJ Al Masyhuriyah</span>
+                            <span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">PP. Al-Munawwir Krapyak Yogyakarta</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">Mendidik santri berakhlakul karimah melalui pengajian kitab kuning, tahfidz Al-Qur'an, dan kemandirian di lingkungan PP. Al-Munawwir Krapyak.</p>
+                </div>
+
+                <!-- Kolom 2: Alamat Komplek -->
+                <div class="md:col-span-4">
+                    <h4 class="font-headline font-bold text-sm tracking-wide text-brand-dark dark:text-white mb-3">Alamat Komplek</h4>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Komplek IJ Al Masyhuriyah, PP. Al-Munawwir Krapyak, Panggungharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55188</p>
+                </div>
+
+                <!-- Kolom 3: Informasi & Kontak -->
+                <div class="md:col-span-3">
+                    <h4 class="font-headline font-bold text-sm tracking-wide text-brand-dark dark:text-white mb-3">Informasi</h4>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        <li>
+                            <a href="https://wa.me/6289517108818?text=Assalamu'alaikum%20Pengurus%20Komplek%20IJ%20Al%20Masyhuriyah%20PP.%20Al-Munawwir%20Krapyak,%20saya%20ingin%20bertanya%20seputar%20pondok." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-brand-primary transition">
+                                <i data-lucide="message-circle" class="w-4 h-4 text-brand-primary shrink-0"></i>
+                                <span>0895-1710-8818</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mailto:almasyhuriyyah2006@gmail.com" class="inline-flex items-center gap-2 hover:text-brand-primary transition break-all">
+                                <i data-lucide="mail" class="w-4 h-4 text-brand-primary shrink-0"></i>
+                                <span>almasyhuriyyah2006@gmail.com</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.instagram.com/komplek_ij" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-brand-primary transition">
+                                <svg class="w-4 h-4 text-brand-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                                </svg>
+                                <span>@komplek_ij</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Baris Copyright -->
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
+                <p>&copy; <span id="tahun-sekarang"></span> Komplek IJ Al Masyhuriyah — PP. Al-Munawwir Krapyak Yogyakarta.</p>
+                <p>Salafiyah &amp; Tahfidz Al-Qur'an</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =================================================================
+         MODAL DETAIL KEGIATAN SANTRI
+         ================================================================= -->
+    <div id="modal-kegiatan" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="tutupModal()">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl transform transition-all" onclick="event.stopPropagation()">
+            <div class="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800">
+                <img id="modal-foto" src="" alt="Foto Kegiatan Santri Komplek IJ Al Masyhuriyah" class="w-full h-full object-cover">
+                <button type="button" onclick="tutupModal()" aria-label="Tutup Modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-800 text-brand-dark dark:text-white flex items-center justify-center shadow-md transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <h3 id="modal-judul" class="font-headline text-2xl font-bold text-brand-dark dark:text-white mb-2">Judul Kegiatan</h3>
+                <p id="modal-deskripsi" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Keterangan kegiatan santri.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         JAVASCRIPT (BERURUTAN SESUAI FUNGSI & TAMPILAN)
+         ================================================================= -->
+    <script>
+        /* -----------------------------------------------------------------
+           1. Inisialisasi Ikon Lucide & Tahun Copyright
+           ----------------------------------------------------------------- */
+        lucide.createIcons();
+        document.getElementById('tahun-sekarang').textContent = new Date().getFullYear();
+
+        /* -----------------------------------------------------------------
+           2. Toggle Mode Terang / Gelap
+           ----------------------------------------------------------------- */
+        const themeToggleBtns = document.querySelectorAll('[data-theme-toggle]');
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        }
+        themeToggleBtns.forEach(btn => btn.addEventListener('click', toggleTheme));
+
+        /* -----------------------------------------------------------------
+           3. Animasi Scroll-Reveal Dua Arah & Efek Parallax
+           ----------------------------------------------------------------- */
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const revealObserver = !prefersReducedMotion
+            ? new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    } else {
+                        entry.target.classList.remove('is-visible');
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' })
+            : null;
+
+        function refreshScrollReveals(scopeEl) {
+            const targets = (scopeEl || document).querySelectorAll('.reveal-on-scroll');
+            if (prefersReducedMotion || !revealObserver) {
+                targets.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            targets.forEach(el => {
+                el.classList.remove('is-visible');
+                revealObserver.unobserve(el);
+                revealObserver.observe(el);
+            });
+        }
+
+        const heroParallax = document.getElementById('hero-parallax');
+        const galleryParallax = document.getElementById('gallery-parallax');
+        let parallaxTicking = false;
+
+        function updateParallax() {
+            if (!prefersReducedMotion) {
+                const berandaPage = document.getElementById('beranda');
+                if (berandaPage && berandaPage.classList.contains('is-active')) {
+                    const scrollY = window.scrollY || 0;
+                    if (heroParallax) heroParallax.style.transform = `translate3d(0, ${(scrollY * 0.08).toFixed(2)}px, 0)`;
+                    if (galleryParallax) galleryParallax.style.transform = `translate3d(0, ${(scrollY * -0.05).toFixed(2)}px, 0)`;
+                }
+            }
+            parallaxTicking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!parallaxTicking) {
+                requestAnimationFrame(updateParallax);
+                parallaxTicking = true;
+            }
+        }, { passive: true });
+
+        /* -----------------------------------------------------------------
+           4. Hash Routing Multi-Halaman & Drawer Menu Mobile
+           ----------------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconMenuOpen = document.getElementById('icon-menu-open');
+        const iconMenuClose = document.getElementById('icon-menu-close');
+        let isMobileMenuOpen = false;
+
+        function setMobileMenuState(open) {
+            isMobileMenuOpen = open;
+            mobileMenu.classList.toggle('is-open', open);
+            mobileMenuBtn.setAttribute('aria-expanded', String(open));
+            iconMenuOpen.classList.toggle('hidden', open);
+            iconMenuClose.classList.toggle('hidden', !open);
+        }
+        mobileMenuBtn.addEventListener('click', () => setMobileMenuState(!isMobileMenuOpen));
+
+        const mainHeader = document.getElementById('main-header');
+        const pages = document.querySelectorAll('.page-view');
+        const allNavLinks = document.querySelectorAll('[data-nav]');
+        const validRoutes = ['beranda', 'profil-pondok', 'berita', 'detail-berita', 'jadwal', 'informasi'];
+        let currentRouteIndex = 0;
+
+        function pilihInformasi(sub) {
+            const pilihan = sub === 'kontak' ? 'kontak' : 'psb';
+            document.querySelectorAll('[data-panel-info]').forEach(panel => {
+                panel.hidden = panel.dataset.panelInfo !== pilihan;
+            });
+            document.querySelectorAll('[data-info]').forEach(tombol => {
+                tombol.toggleAttribute('aria-current', false);
+                if (tombol.dataset.info === pilihan) tombol.setAttribute('aria-current', 'page');
+            });
+        }
+
+        function navigateTo(routeId, pushHash = true) {
+            let targetId = validRoutes.includes(routeId) ? routeId : 'beranda';
+            if (routeId.startsWith('informasi')) {
+                targetId = 'informasi';
+                pilihInformasi(routeId.split('/')[1] || 'psb');
+                const tombolMenu = document.getElementById('mobile-menu-btn');
+                if (tombolMenu.getAttribute('aria-expanded') === 'true') tombolMenu.click();
+                document.activeElement.blur();
+            }
+            if (routeId.startsWith('berita/')) {
+                targetId = tampilkanDetail(routeId.slice(7)) ? 'detail-berita' : 'berita';
+            }
+            const targetIndex = validRoutes.indexOf(targetId);
+            const directionClass = targetIndex >= currentRouteIndex ? 'slide-from-right' : 'slide-from-left';
+            let activePageEl = null;
+
+            pages.forEach(page => {
+                const isTarget = page.getAttribute('id') === targetId;
+                page.classList.remove('slide-from-right', 'slide-from-left');
+                if (isTarget) {
+                    page.classList.add('is-active', directionClass);
+                    activePageEl = page;
+                } else {
+                    page.classList.remove('is-active');
+                }
+            });
+            currentRouteIndex = targetIndex;
+
+            allNavLinks.forEach(link => {
+                const isMatch = link.getAttribute('data-nav') === (targetId === 'detail-berita' ? 'berita' : targetId);
+                link.classList.toggle('active', isMatch);
+                const dot = link.querySelector('.mobile-dot');
+                if (dot) dot.style.opacity = isMatch ? '1' : '0';
+            });
+
+            setMobileMenuState(false);
+            if (pushHash && window.location.hash !== '#' + targetId) {
+                history.pushState(null, '', '#' + targetId);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (targetId === 'beranda') {
+                updateCylinder3D();
+                updateParallax();
+            }
+            if (activePageEl) requestAnimationFrame(() => refreshScrollReveals(activePageEl));
+            const footerEl = document.querySelector('footer');
+            if (footerEl) requestAnimationFrame(() => refreshScrollReveals(footerEl));
+        }
+
+        allNavLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('data-nav');
+                if (targetId) {
+                    e.preventDefault();
+                    navigateTo(targetId, true);
+                }
+            });
+        });
+
+        window.addEventListener('hashchange', () => {
+            navigateTo(window.location.hash.replace('#', '') || 'beranda', false);
+        });
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 12) {
+                mainHeader.classList.add('shadow-xs');
+            } else {
+                mainHeader.classList.remove('shadow-xs');
+            }
+        }, { passive: true });
+
+        /* -----------------------------------------------------------------
+           5. Galeri 3D Carousel (Beranda) & Modal Detail
+           ----------------------------------------------------------------- */
+        /* BERITA BARU: tambahkan di PALING ATAS daftar ini.
+           Wajib: judul, deskripsi, gambar. Opsional: kategori, tanggal: 'TTTT-BB-HH', jam: '19.30', isi: ['paragraf 1', 'paragraf 2'] */
+        const dataBerita = [
+            { tanggal: '', jam: '', judul: "Panggung Krapyak", deskripsi: "Suasana Krapyak Yogyakarta yang tenang, bersih, dan kondusif untuk menghafal Al-Qur'an.", gambar: "Moving Photo/panggung krapyak.jpeg" },
+            { tanggal: '', jam: '', judul: "Ziarah Haul Mbah Masyhuri", deskripsi: "Merawat tradisi, menyambung sanad doa, dan meneladani jejak perjuangan para masyayikh.", gambar: "Moving Photo/ziarah haul mbah masyhuri.jpg" },
+            { tanggal: '', jam: '', judul: "Dramatikal Akhlaq Muharroman", deskripsi: "Menyampaikan pesan adab lewat seni peran. Sebuah refleksi kisah tentang keteladanan, bakti, dan indahnya akhlakul karimah dalam keseharian.", gambar: "Moving Photo/dramatikal akhlaq.jpg" },
+            { tanggal: '', jam: '', judul: "Technical Meeting Bola Voli", deskripsi: "Kegiatan olahraga bersama sebagai sarana menjaga kebugaran jasmani sekaligus melatih kekompakan dan sportivitas santri. Dilaksanakan secara berkala untuk menyalurkan minat bakat olahraga di sela kesibukan mengaji dan belajar.", gambar: "Moving Photo/bola voli.jpeg" },
+            { tanggal: '', jam: '', judul: "Tadarus Al-Qur'an", deskripsi: "Menghidupkan waktu antara Maghrib dan Isya dengan lantunan ayat suci Al-Qur'an. Membiasakan lisan bertilawah, menenangkan hati, dan memperindah bacaan setiap hari.", gambar: "Moving Photo/tadarus al-qur'an.jpg" },
+            { tanggal: '', jam: '', judul: "Majelis Maulid & Sholawat", deskripsi: "Melantunkan rindu dan cinta kepada Rasulullah SAW lewat syair pujian dan tabuhan hadroh. Menghidupkan malam dengan sholawat, menggapai berkah dan syafaat.", gambar: "Moving Photo/sholawat.jpg" },
+            { tanggal: '', jam: '', judul: "Sima'an Al-Qur'an", deskripsi: "Kegiatan menyimak dan melantunkan hafalan Al-Qur'an bil ghaib oleh para santri secara bergantian. Bertujuan menjaga kelancaran hafalan (muraja'ah), memperkokoh ketelitian bacaan, serta menghadirkan suasana religius yang penuh keberkahan di lingkungan pesantren.", gambar: "Moving Photo/simaan.jpeg" },
+            { tanggal: '', jam: '', judul: "Rihlah Santri", deskripsi: "Agenda tahunan pesantren yang memadukan unsur wisata edukasi, ziarah, dan penguatan kekompakan antar santri. Kegiatan ini diselenggarakan untuk memberikan suasana belajar baru sekaligus melatih kedisiplinan santri selama perjalanan.", gambar: "Moving Photo/rihlah.jpg" }
+        ];
+
+        // alamat detail tiap berita dibuat dari judulnya
+        dataBerita.forEach(item => {
+            item.id = item.judul.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        });
+
+        // Moving photo di Beranda: 8 berita teratas, jadi yang baru menggeser yang paling lama
+        const dataKegiatanSantri = dataBerita.slice(0, 8);
+
+        // hasil: "Sabtu, 26 Desember 2026 · 19.30 WIB"
+        function waktuBerita(item) {
+            if (!item.tanggal) return 'Tanggal belum diisi';
+            const tanggal = new Date(item.tanggal + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            return item.jam ? tanggal + ' · ' + item.jam + ' WIB' : tanggal;
+        }
+
+        function fotoCadangan(img, judul) {
+            img.onerror = () => {
+                img.onerror = null;
+                img.src = 'https://placehold.co/600x450/edf8f4/359f7d?text=' + encodeURIComponent(judul);
+            };
+        }
+
+        function buatElemen(tag, className, teks = '') {
+            const el = document.createElement(tag);
+            el.className = className;
+            el.textContent = teks;
+            return el;
+        }
+
+        document.getElementById('daftar-berita').append(...dataBerita.map(item => {
+            const kartu = buatElemen('a', 'group rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-brand-primary/50 transition flex flex-col');
+            kartu.href = '#berita/' + item.id;
+            const foto = buatElemen('img', 'w-full aspect-[4/3] object-cover');
+            fotoCadangan(foto, item.judul);
+            foto.src = item.gambar;
+            foto.alt = item.judul;
+            const teks = buatElemen('div', 'p-6 flex-1');
+            teks.append(
+                buatElemen('span', 'text-brand-primary font-bold text-[11px]', (item.kategori || 'Kegiatan') + ' · ' + waktuBerita(item)),
+                buatElemen('h2', 'font-headline text-xl font-bold text-brand-dark dark:text-white leading-snug my-2', item.judul),
+                buatElemen('p', 'text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3', item.deskripsi)
+            );
+            kartu.append(foto, teks);
+            return kartu;
+        }));
+
+        function tampilkanDetail(id) {
+            const item = dataBerita.find(berita => berita.id === id);
+            if (!item) return false;
+            const foto = document.getElementById('detail-foto');
+            fotoCadangan(foto, item.judul);
+            foto.src = item.gambar;
+            foto.alt = item.judul;
+            document.getElementById('detail-judul').textContent = item.judul;
+            document.getElementById('detail-meta').textContent = (item.kategori || 'Kegiatan') + ' · ' + waktuBerita(item);
+            document.getElementById('detail-isi').replaceChildren(...(item.isi || [item.deskripsi]).map(p => buatElemen('p', '', p)));
+            return true;
+        }
+
+        const viewport = document.getElementById('cylinder-viewport');
+        const stage = document.getElementById('cylinder-stage');
+        const btnLeft = document.getElementById('btn-nudge-left');
+        const btnRight = document.getElementById('btn-nudge-right');
+
+        // Membuat elemen kartu & gambar secara aman menggunakan DOM API (menghindari bug tanda petik di inline onerror)
+        // Data digandakan agar lengkungan tetap penuh di layar lebar
+        const cardElements = dataKegiatanSantri.concat(dataKegiatanSantri).map((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'cylinder-card group';
+
+            const img = document.createElement('img');
+            img.src = item.gambar;
+            img.alt = item.judul;
+
+            const overlay = document.createElement('div');
+            overlay.className = 'absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4';
+
+            const label = document.createElement('span');
+            label.className = 'text-white text-xs font-bold leading-snug';
+            label.textContent = item.judul;
+
+            overlay.appendChild(label);
+            card.appendChild(img);
+            card.appendChild(overlay);
+            stage.appendChild(card);
+
+            return { el: card, data: item, index };
+        });
+
+        let scrollOffset = 0;
+        let velocity = 0.002;
+        let isHovered = false;
+        let isDragging = false;
+        let startX = 0;
+        let lastX = 0;
+        let dragDistance = 0;
+        const baseSpeed = 0.002;
+
+        // Titik batas antar kartu (posisi 0.5, 1.5, ...): jarak dari tengah dan setengah tinggi
+        const curveX = [44, 137, 240, 368, 515, 680];
+        const curveH = [60, 66, 85, 136, 200, 270];
+        const celah = [1.75, 2.2, 3, 3.5, 4, 4];
+
+        // Interpolasi halus antar titik (Catmull-Rom)
+        function kurva(p, values, ganjil) {
+            const get = (n) => {
+                const k = n >= 0 ? n : -n - 1;
+                const v = values[Math.min(k, values.length - 1)];
+                return ganjil && n < 0 ? -v : v;
+            };
+            const q = p - 0.5;
+            const n = Math.floor(q);
+            const t = q - n;
+            const a = get(n - 1), b = get(n), c = get(n + 1), d = get(n + 2);
+            return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+        }
+
+        function updateCylinder3D() {
+            const totalCards = cardElements.length;
+            const halfTotal = totalCards / 2;
+            const width = viewport.clientWidth;
+            const height = viewport.clientHeight;
+            const unit = window.innerWidth < 640 ? width / 300 : Math.min(height / 275, width / 660);
+
+            cardElements.forEach((item, i) => {
+                let relPos = ((i - scrollOffset) % totalCards + totalCards) % totalCards;
+                if (relPos > halfTotal) relPos -= totalCards;
+                const absPos = Math.abs(relPos);
+
+                if (absPos > 5) {
+                    item.el.style.opacity = '0';
+                    item.el.style.pointerEvents = 'none';
+                    return;
+                }
+
+                const gap = celah[Math.min(Math.round(absPos), celah.length - 1)];
+                const left = (kurva(relPos - 0.5, curveX, true) + gap) * unit;
+                const right = (kurva(relPos + 0.5, curveX, true) - gap) * unit;
+                const hLeft = kurva(relPos - 0.5, curveH, false) * unit;
+                const hRight = kurva(relPos + 0.5, curveH, false) * unit;
+
+                // matrix3d: memetakan kartu persegi menjadi trapesium melengkung
+                const w = item.el.offsetWidth;
+                const h = item.el.offsetHeight;
+                const k = hLeft / hRight - 1;
+                const dx = right * (k + 1) - left;
+
+                item.el.style.opacity = (1 - 0.45 * Math.min(Math.max(absPos - 3, 0), 1)).toFixed(3);
+                item.el.style.pointerEvents = 'auto';
+                item.el.style.transform = `matrix3d(${dx / w}, 0, 0, ${k / w}, 0, ${2 * hLeft / h}, 0, 0, 0, 0, 1, 0, ${left}, ${-hLeft}, 0, 1)`;
+            });
+        }
+
+        function animateCarousel() {
+            const berandaPage = document.getElementById('beranda');
+            if (berandaPage && berandaPage.classList.contains('is-active')) {
+                if (!isDragging) {
+                    if (!isHovered) velocity += (baseSpeed - velocity) * 0.05;
+                    else velocity *= 0.88;
+                    scrollOffset += velocity;
+                }
+                updateCylinder3D();
+            }
+            requestAnimationFrame(animateCarousel);
+        }
+        requestAnimationFrame(animateCarousel);
+
+        viewport.addEventListener('mouseenter', () => { isHovered = true; });
+        viewport.addEventListener('mouseleave', () => { isHovered = false; isDragging = false; });
+
+        function onPointerDown(clientX) {
+            isDragging = true;
+            startX = clientX;
+            lastX = clientX;
+            dragDistance = 0;
+            velocity = 0;
+        }
+
+        function onPointerMove(clientX) {
+            if (!isDragging) return;
+            const deltaX = clientX - lastX;
+            lastX = clientX;
+            dragDistance += Math.abs(deltaX);
+            const sensitivity = window.innerWidth < 640 ? 0.0065 : 0.0048;
+            scrollOffset -= deltaX * sensitivity;
+            velocity = -deltaX * sensitivity * 0.35;
+        }
+
+        function onPointerUp() {
+            isDragging = false;
+        }
+
+        viewport.addEventListener('mousedown', (e) => onPointerDown(e.clientX));
+        window.addEventListener('mousemove', (e) => onPointerMove(e.clientX));
+        window.addEventListener('mouseup', onPointerUp);
+        viewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) onPointerDown(e.touches[0].clientX);
+        }, { passive: true });
+        viewport.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) onPointerMove(e.touches[0].clientX);
+        }, { passive: true });
+        viewport.addEventListener('touchend', onPointerUp);
+
+        cardElements.forEach((item) => {
+            item.el.addEventListener('click', () => {
+                if (dragDistance < 8) bukaModal(item.data);
+            });
+        });
+
+        btnLeft.addEventListener('click', () => { velocity = -0.065; });
+        btnRight.addEventListener('click', () => { velocity = 0.065; });
+
+        // Modal Detail Kegiatan
+        const modalEl = document.getElementById('modal-kegiatan');
+        const modalFoto = document.getElementById('modal-foto');
+        const modalJudul = document.getElementById('modal-judul');
+        const modalDeskripsi = document.getElementById('modal-deskripsi');
+
+        function bukaModal(data) {
+            modalFoto.src = data.gambar;
+            modalJudul.textContent = data.judul;
+            modalDeskripsi.textContent = data.deskripsi;
+            modalEl.classList.remove('hidden');
+        }
+
+        function tutupModal() {
+            modalEl.classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                tutupModal();
+                setMobileMenuState(false);
+            }
+        });
+
+        /* -----------------------------------------------------------------
+           6. Profil Pondok: Header Dinamis & Perpindahan Tab Navigator Kanan
+           ----------------------------------------------------------------- */
+        const profilTabBtns = document.querySelectorAll('[data-profil-tab]');
+        const profilPanels = document.querySelectorAll('.profil-panel');
+        const profilHeader = document.getElementById('profil-header');
+        const profilHeaderBadge = document.getElementById('profil-header-badge');
+        const profilHeaderTitle = document.getElementById('profil-header-title');
+        const profilHeaderDesc = document.getElementById('profil-header-desc');
+
+        const profilHeaderContent = {
+            'sejarah': {
+                badge: 'Sejarah Pondok Pesantren',
+                title: 'Rumah Kedua di Tanah Rantau, Kisah di Balik<br>Komplek IJ Al Masyhuriyah',
+                desc: 'Menjadi mahasiswa sekaligus santri bukanlah perjalanan yang mudah. Ada tantangan akademik di kampus, dan ada pula tempaan spiritual serta kebersamaan di asrama. Sejak pertama kali didirikan, Komplek IJ Al Masyhuriyah lahir dengan satu niat tulus: menjadi oase dan keluarga kedua bagi para perantau yang sedang menuntut ilmu.'
+            },
+            'visi-misi': {
+                badge: 'Visi & Misi Pondok Pesantren',
+                title: 'Arah & Tujuan Pembinaan<br>Komplek IJ Al Masyhuriyah',
+                desc: 'Berpijak pada tradisi pesantren salaf dan semangat integrasi ilmu modern, kami merumuskan visi dan misi untuk mencetak santri mahasiswa yang berakhlakul karimah, istiqamah dalam Al-Qur\'an, serta siap berkontribusi bagi masyarakat.'
+            },
+            'pengasuh-pengurus-tab': {
+                badge: 'Struktur Kepengurusan',
+                title: 'Pengasuh & Pengurus<br>Komplek IJ Al Masyhuriyah',
+                desc: 'Mengenal jajaran pengasuh dan pengurus harian yang mendampingi kegiatan mengaji, ibadah, pembinaan karakter, serta ketertiban santri mahasiswa di lingkungan Komplek IJ Al Masyhuriyah.'
+            }
+        };
+
+        profilTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetKey = btn.getAttribute('data-profil-tab');
+                profilTabBtns.forEach(b => {
+                    const isActive = b === btn;
+                    b.classList.toggle('is-active', isActive);
+                    b.setAttribute('aria-pressed', String(isActive));
+                });
+                profilPanels.forEach(panel => {
+                    panel.classList.toggle('is-active', panel.id === 'profil-' + targetKey);
+                });
+
+                // Perbarui teks badge, judul, dan deskripsi header secara halus
+                const nextHeader = profilHeaderContent[targetKey];
+                if (nextHeader && profilHeader && profilHeaderBadge && profilHeaderTitle && profilHeaderDesc) {
+                    profilHeader.style.opacity = '0';
+                    setTimeout(() => {
+                        profilHeaderBadge.textContent = nextHeader.badge;
+                        profilHeaderTitle.innerHTML = nextHeader.title;
+                        profilHeaderDesc.textContent = nextHeader.desc;
+                        profilHeader.style.opacity = '1';
+                    }, 150);
+                }
+
+                if (window.lucide) lucide.createIcons();
+            });
+        });
+
+        /* -----------------------------------------------------------------
+           7. Filter Tab Jadwal Kegiatan Santri
+           ----------------------------------------------------------------- */
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const scheduleRows = document.querySelectorAll('.schedule-row');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => {
+                    b.classList.remove('bg-brand-dark', 'dark:bg-brand-primary', 'text-white', 'font-bold');
+                    b.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'font-semibold', 'border', 'border-slate-200', 'dark:border-slate-700');
+                });
+                btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'font-semibold', 'border', 'border-slate-200', 'dark:border-slate-700');
+                btn.classList.add('bg-brand-dark', 'dark:bg-brand-primary', 'text-white', 'font-bold');
+
+                const filter = btn.getAttribute('data-filter');
+                scheduleRows.forEach(row => {
+                    const match = row.getAttribute('data-time') === filter;
+                    if (match) {
+                        row.classList.remove('hidden');
+                        requestAnimationFrame(() => {
+                            row.style.opacity = '1';
+                            row.style.transform = 'translateY(0)';
+                        });
+                    } else {
+                        row.style.opacity = '0';
+                        row.style.transform = 'translateY(4px)';
+                        row.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        /* -----------------------------------------------------------------
+           8. Helper Salin Nomor WhatsApp
+           ----------------------------------------------------------------- */
+
+        /* -----------------------------------------------------------------
+           9. Inisialisasi Rute Awal Saat Halaman Dimuat
+           ----------------------------------------------------------------- */
+        const initialRoute = window.location.hash.replace('#', '') || 'beranda';
+        navigateTo(initialRoute, false);
+    </script>
+
+    <!-- ===== Animasi Struktur Kepengurusan ===== -->
+    <template id="tpl-divisi">
+        <style>
+            * {
+                box-sizing:border-box;
+                margin:0;
+            }
+            :host {
+                display:block;
+                font:500 12px "Montserrat",Arial,sans-serif;
+                line-height:normal;
+                text-align:left;
+            }
+            #stage {
+                position:relative;
+                overflow:hidden;
+                width:100%;
+                height:calc(min(60vw, 100vh - 140px) + 56px);
+            }
+            #scene {
+                position:absolute;
+                left:50%;
+                top:calc(50% - 28px);
+                transform:translate(-50%,-50%);
+                width:min(100%,calc((100vh - 140px) * 1.66));
+                aspect-ratio:1/.6;
+                container-type:size;
+            }
+            #stage.sempit {
+                height:calc(152vw + 56px);
+            }
+            #stage.sempit header {
+                top:8px;
+                right:10px;
+            }
+            #stage.sempit #go {
+                width:34px;
+                height:34px;
+            }
+            header,footer {
+                position:absolute;
+                left:16px;
+                right:16px;
+                display:flex;
+                justify-content:space-between;
+                z-index:2000;
+                font-size:12px;
+            }
+            header {
+                top:12px;
+                justify-content:flex-end;
+            }
+            #go {
+                width:38px;
+                height:38px;
+                padding:0;
+                border-radius:50%;
+                display:grid;
+                place-items:center;
+            }
+            footer {
+                bottom:12px;
+                justify-content:center;
+                text-align:center;
+            }
+            button {
+                font:inherit;
+                border:0;
+                border-radius:1cqw;
+                padding:.6em 1.2em;
+                background:#222;
+                color:#eee;
+                cursor:pointer;
+            }
+            h1 span {
+                font-family:'The Seasons',Georgia,serif;
+                position:absolute;
+                left:0;
+                top:0;
+                white-space:nowrap;
+                font-weight:700;
+                font-size:30px;
+                letter-spacing:-.025em;
+                line-height:1;
+            }
+            /* sama dengan judul halaman (text-3xl, sm:text-5xl) */
+            @media (min-width: 640px) { h1 span { font-size: 48px; } }
+            #sub {
+                position:absolute;
+                left:0;
+                right:0;
+                text-align:center;
+                font-size:max(5px,.85cqw);
+                text-transform:uppercase;
+            }
+            #world {
+                z-index:1;
+                position:absolute;
+                inset:0;
+                perspective:90cqw;
+                transform-style:preserve-3d;
+            }
+            .card {
+                will-change:transform;
+                position:absolute;
+                left:50%;
+                top:50%;
+                width:28cqw;
+                height:18.2cqw;
+                overflow:hidden;
+                container-type:size;
+                backface-visibility:hidden;
+            }
+            .card * {
+                position:absolute;
+            }
+            .slice {
+                will-change:transform;
+                position:absolute;
+                left:50%;
+                top:50%;
+                width:6.3cqw;
+                height:19cqw;
+                overflow:hidden;
+            }
+            .slice .card {
+                will-change:auto;
+                left:0;
+                top:0;
+                width:30.65cqw;
+                height:19cqw;
+            }
+            .card .tag {
+                left:5cqw;
+                bottom:5cqw;
+                padding:2cqw 3.5cqw;
+                background:#fff;
+                color:#111;
+                border-radius:2cqw;
+                font-weight:600;
+                font-size:7cqw;
+                white-space:nowrap;
+            }
+            .pick {
+                cursor:pointer;
+            }.pick:hover {
+                filter:brightness(1.1);
+                box-shadow:0 1cqw 2.5cqw #0005;
+            }.pick:focus-visible {
+                outline:3px solid #111;
+                outline-offset:3px;
+            }
+            p,h2,h3 {
+                margin:0;
+            }
+            dialog {
+                text-align:left;
+                width:100vw;
+                height:100%;
+                max-width:none;
+                max-height:none;
+                border:0;
+                padding:0;
+                margin:0;
+                background:transparent;
+                color:#fff;
+                font:inherit;
+                overflow:hidden;
+            }
+            dialog::backdrop {
+                background:#0009;
+                backdrop-filter:blur(16px);
+                -webkit-backdrop-filter:blur(16px);
+            }
+            .top {
+                position:absolute;
+                top:calc(env(safe-area-inset-top,0px) + 20px);
+                left:20px;
+                right:20px;
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:12px;
+            }
+            h2 {
+                font-size:26px;
+                letter-spacing:-.03em;
+            }
+            .top button {
+                background:#fff;
+                color:#111;
+            }
+            #deck {
+                pointer-events:none;
+                position:absolute;
+                left:50%;
+                top:50%;
+                width:var(--w);
+                height:calc(var(--w)*.76);
+                margin:calc(var(--w)*-.38) 0 0 calc(var(--w)*-.5);
+                perspective:900px;
+            }
+            .m {
+                pointer-events:auto;
+                position:absolute;
+                inset:0;
+                padding:0;
+                background:none;
+                border-radius:0;
+                transition:transform .65s cubic-bezier(.22,1,.36,1),opacity .4s;
+            }
+            .m>span {
+                position:absolute;
+                inset:0;
+                transition:transform .45s cubic-bezier(.22,1,.36,1);
+            }
+            .foto {
+                position:absolute;
+                inset:0;
+                border-radius:6%;
+                background-size:cover;
+                background-position:center 25%;
+                overflow:hidden;
+                display:grid;
+                place-items:center;
+                font-size:calc(var(--w)*.17);
+                color:#222;
+            }
+            .tip {
+                position:absolute;
+                left:50%;
+                bottom:calc(100% + 10px);
+                transform:translateX(-50%);
+                white-space:nowrap;
+                background:#fff;
+                color:#111;
+                padding:6px 10px;
+                border-radius:8px;
+                font-size:max(11px,calc(var(--w)*.055));
+                opacity:0;
+                transition:opacity .25s;
+            }
+            .open .m.on>span {
+                transform:translateY(-27%);
+            }
+            .open .m.on .tip {
+                opacity:1;
+            }
+            #prof {
+                position:absolute;
+                inset:0;
+                z-index:100;
+                display:grid;
+                place-items:center;
+                padding:16px;
+                background:#0007;
+                perspective:1200px;
+                animation:muncul .4s;
+            }
+            #prof[hidden] {
+                display:none;
+            }
+            @keyframes muncul {
+                from {
+                    background:#0000;
+                }
+            }
+            #kartu {
+                width:min(300px,100%,52vh);
+                max-height:94%;
+                overflow:auto;
+                padding:14px;
+                border-radius:18px;
+                background:#fff;
+                color:#1c1c1c;
+                text-align:center;
+                box-shadow:0 30px 80px #0008;
+            }
+            #pfoto {
+                position:relative;
+                inset:auto;
+                width:100%;
+                aspect-ratio:4/5;
+                border-radius:12px;
+                font-size:48px;
+            }
+            #info {
+                padding:14px 4px 2px;
+                font-size:14px;
+                line-height:1.5;
+            }
+            #info h3 {
+                font-size:24px;
+                letter-spacing:-.03em;
+                line-height:1.15;
+                margin-bottom:6px;
+            }
+            #info button {
+                margin-top:14px;
+            }
+            @media (prefers-reduced-motion:reduce) {
+                #prof,.m,.m>span {
+                    transition:none;
+                }
+            }
+        </style>
+<div id="stage">
+  <header><button id="go" aria-label="Putar ulang" title="Putar ulang"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button></header>
+  <div id="scene">
+  <h1><span id="l">PENGURUS</span><span id="r">KOMPLEK</span></h1>
+  <p id="sub">Tujuh divisi<br>satu kepengurusan</p>
+  <div id="world"></div>
+  </div>
+  <footer><p>Klik salah satu divisi untuk melihat anggotanya.</p></footer>
+</div>
+<dialog id="dlg" aria-labelledby="judul"><div class="top"><h2 id="judul"></h2><button id="tutup">Tutup</button></div><div id="deck"></div><div id="prof" hidden><div id="kartu"><div id="pfoto" class="foto"></div><div id="info"><h3 id="pnama"></h3><p id="puniv"></p><p id="pprodi"></p><button id="balik">Kembali</button></div></div></div></dialog>
+    </template>
+
+    <script>
+        (()=>{
+            const host=document.getElementById('animasi-divisi');
+            const root=host.attachShadow({mode:'open'});
+            root.append(document.getElementById('tpl-divisi').content.cloneNode(true));
+            const box=(css,t='')=>`<div style="${css}">${t}</div>`;
+            const figure=(x,skin,cloth)=>box(`left:${x+5}%;top:14%;width:10%;height:22%;border-radius:50%;background:${skin}`)+box(`left:${x}%;top:34%;width:21%;height:70%;border-radius:45% 45% 8% 8%;background:${cloth}`);
+            // GANTI DI SINI: nama divisi dan anggotanya. foto: isi data:image/... (kosong = inisial)
+            const DIVISI=['Badan Pengurus Harian','Divisi Pendidikan','Divisi Kebersihan','Divisi Keamanan','Divisi Perlengkapan','Divisi Media','Divisi Minat Bakat'].map(nama=>({
+                nama,
+                anggota:[1,2,3,4,5,6].map(i=>({
+                    nama:'Nama Anggota '+i,univ:'Nama Universitas',prodi:'Program Studi',foto:''
+                }))
+            }));
+            // enam desain pertama = urutan grid
+            const A=[
+                ['#163d35',figure(18,'#c99572','#e9e2d0')+figure(62,'#b98263','#cfd8c8')+figure(40,'#d6a98c','#f7f7f2')],
+                ['#f1f2ee',box('left:24%;top:13%;width:34%;height:63%;background:radial-gradient(circle at 50% 30%,#ff7a1a,#d8250f 45%,#8d1608)')+figure(31,'#43100a','#5c140b')+box('left:8%;bottom:8%;width:9%;height:15%;background:#b51f12')],
+                ['linear-gradient(100deg,#b7a79e,#d9cec6)',figure(46,'#a8765c','#e9e0d6')],
+                ['#44231e',figure(20,'#6d4030','#1c0f0d')+box('left:21%;top:10%;width:17%;height:22%;border-radius:50% 50% 30% 30%;background:#c9a15c')],
+                ['#f4f4f4',box('left:-12%;bottom:-20%;width:65%;height:65%;background:#1b1b1b;transform:rotate(18deg)')+box('left:24%;top:10%;width:11%;height:80%;background:#111')+box('left:17%;top:27%;width:25%;aspect-ratio:1;border-radius:50%;background:#0b0b0b;border:1cqw solid #777')+box('right:10%;top:18%;width:30%;height:64%;background:repeating-radial-gradient(circle,#999 0 .3cqw,#0000 .4cqw 5cqw)')],
+                ['#e3eeeb',figure(9,'#c99572','#8d6b45')+figure(72,'#d6a98c','#f7f7f2')],
+                ['linear-gradient(110deg,#c94f9f,#efaad4)',figure(35,'#e3a3a0','#a8357c')]];
+            A.forEach((a,i)=>a[1]+=`<span class="tag">${DIVISI[i].nama}</span>`);
+            const ORDER=[0,1,2,3,4,5,6,0,1,2,3,4];
+            const world=root.getElementById('world'),$=id=>root.getElementById(id);
+            const make=k=>{
+                const e=document.createElement('div');
+                e.className='card';
+                e.style.background=A[k][0];
+                e.innerHTML=A[k][1];
+                world.appendChild(e);
+                return e
+            };
+            const slice=(k,j)=>{
+                const o=document.createElement('div');
+                o.className='slice';
+                const e=make(k);
+                e.style.marginLeft=-j*6.13+'cqw';
+                o.appendChild(e);
+                world.appendChild(o);
+                return o
+            };
+            const R3=ORDER.map(k=>[0,1,2,3,4].map(j=>slice(k,j))),G=[0,1,2,3,4,5,6].map(make);
+            const clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,t)=>a+(b-a)*t;
+            // interpolasi keyframe [detik, nilai] yang diukur dari video
+            // kurva kubik monoton: kecepatan tidak patah di tiap keyframe
+            const key=(k,t)=>{
+                const n=k.length-1;
+                if(t<=k[0][0])return k[0][1];
+                if(t>=k[n][0])return k[n][1];
+                let i=1;
+                while(t>k[i][0])i++;
+                const sl=j=>(k[j+1][1]-k[j][1])/(k[j+1][0]-k[j][0]),m=j=>{
+                    if(j===0||j===n)return sl(j?n-1:0);
+                    const a=sl(j-1),b=sl(j);
+                    return a*b<=0?0:2*a*b/(a+b)
+                };
+                const [x0,y0]=k[i-1],[x1,y1]=k[i],h=x1-x0,u=(t-x0)/h,u2=u*u,u3=u2*u;
+                return (2*u3-3*u2+1)*y0+(u3-2*u2+u)*h*m(i-1)+(-2*u3+3*u2)*y1+(u3-u2)*h*m(i)
+            };
+            let UK;
+            const ukur=()=>($('stage').classList.toggle('sempit',$('stage').clientWidth<560),UK={
+                W:$('scene').clientWidth,l:[$('l').offsetWidth,$('l').offsetHeight],r:$('r').offsetHeight
+            });
+            addEventListener('resize',()=>{
+                if(host.getClientRects().length){
+                    ukur();
+                    if(!raf)frame(t0??0)
+                }
+            });
+            const TX=[[0,.065],[.5,.07],[1,.145],[1.5,.26],[2,.38],[2.5,.51],[3,.63],[3.5,.75],[4.5,.98],[5.5,.99],[7,1]],
+            TY=[[0,.75],[.5,.72],[.75,.58],[1,.48],[1.25,.44],[1.75,.44],[2,.34]],
+            PHI=[[1.4,-15],[2,30],[2.5,88],[3,150],[3.25,212],[3.5,272],[4,348],[4.5,425],[5,500],[5.5,590],[6,672],[6.5,738],[7,805],[7.8,930]];
+            // kartu grid: [mulai, geserX, geserY, miring]
+            const IN=[[6.6,0,-.55,4],[6.8,-.2,-.42,-10],[7.1,0,-.55,6],[7.7,.3,-.42,14],[8.2,-.35,.4,-16],[8.5,0,.48,10],[9.1,.45,.25,16]];
+            let t0=null;
+            function frame(t){
+                const {W}=UK||ukur(),H=W*.6,d=key(TX,t),ty=key(TY,t);
+                const l=$('l'),r=$('r');
+                // setelah pita lewat, kedua kata berkumpul di atas grid dan tetap tampil
+                const u=clamp((t-6.6)/1.8),n=u*u*(3-2*u),celah=W*.022,awal=(W-UK.l[0]-celah-r.offsetWidth)/2,atas=(W<560?-.3:.042)*W;
+                l.style.transform=`translate(${mix(d*W-UK.l[0],awal,n)}px,${mix(ty*H,atas,n)-UK.l[1]/2}px)`;
+                r.style.transform=`translate(${mix((1-d)*W,awal+UK.l[0]+celah,n)}px,${mix((ty+.17)*H,atas,n)-UK.r/2}px)`;
+                $('sub').style.top=(ty+.085)*100+'%';
+                $('sub').style.opacity=1-clamp((t-6.7)/.6);
+                root.querySelector('footer').style.opacity=clamp((t-1)/.3);
+                const phi=key(PHI,t);
+                R3.forEach((card,i)=>{
+                    const f=phi-i*27,back=Math.cos((-130-f)*Math.PI/180)<0,dir=back?-1:1;
+                    card.forEach((e,j)=>{
+                        const off=(j-2)*5.4*dir,deg=-130-f+off,a=deg*Math.PI/180;
+                        e.style.visibility=t>1.65&&t<7.8&&f>-25?'visible':'hidden';
+                        const y=(.2-.0021*(f-off-95))*W;
+                        e.style.transform=`translate(-50%,-50%) translate3d(${.65*W*Math.sin(a)}px,${y}px,${(-.45+.65*Math.cos(a))*W}px) rotateY(${deg+(back?180:0)}deg) skewY(${dir*10.5}deg)`;
+                    });
+                });
+                G.forEach((e,i)=>{
+                    const [s,dx,dy,rz]=IN[i],q=clamp((t-s)/2),k=1-(1-q)**4;
+                    e.style.opacity=clamp((t-s)/.35);
+                    e.style.visibility=t>s?'visible':'hidden';
+                    const tegak=W<560;
+                    // kartu 0 sendirian di baris atas, enam lainnya di bawahnya
+                    const j=i-1,gx=i?(tegak?[-.22,.22][j%2]:[-.24,0,.24][j%3]):0,
+                    gy=tegak?(i?-.135+(j/2|0)*.285:-.42):(i?.035+(j/3|0)*.16:-.125);
+                    const x=(gx+dx*(1-k))*W,y=(gy+dy*(1-k))*W;
+                    e.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rz*(1-k)}deg) scale(${tegak?1.45:.8})`;
+                });
+            }
+            let lalu,raf=0,sudah=false;
+            function loop(now){
+                if(t0===null){
+                    t0=0;
+                    lalu=now
+                }
+                t0+=Math.min(now-(lalu??now),34)/1000;
+                lalu=now;
+                if(host.getClientRects().length)frame(t0);
+                raf=t0<12&&host.getClientRects().length?requestAnimationFrame(loop):0;
+            }
+            const putar=()=>{
+                cancelAnimationFrame(raf);
+                ukur();
+                t0=null;
+                raf=requestAnimationFrame(loop)
+            };
+            $('go').onclick=putar;
+            const deck=$('deck'),WARNA=['#e8e8e6','#8e9296','#d9542b','#c9b8a6','#3f6f66','#e3b04b'];
+            let timer,mekar=0,asal=null,sibuk=false;
+            const gerak=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?1:650;
+            // posisi awal profil = posisi kartu yang diklik, masih miring
+            const dariKartu=()=>{
+                const a=asal.querySelector('.foto').getBoundingClientRect(),k=$('kartu').getBoundingClientRect();
+                return {
+                    transform:`translate(${a.x+a.width/2-k.x-k.width/2}px,${a.y+a.height/2-k.y-k.height/2}px) rotateY(-42deg) scale(${a.width/k.width})`,opacity:.3
+                }
+            };
+            const profil=(b,m,d)=>{
+                clearTimeout(timer);
+                asal=b;
+                pilih(b);
+                const p=$('pfoto'),f=b.querySelector('.foto');
+                p.style.cssText=f.style.cssText;
+                p.textContent=f.textContent;
+                $('pnama').textContent=m.nama;
+                $('puniv').textContent=m.univ;
+                $('pprodi').textContent=m.prodi;
+                $('prof').hidden=false;
+                $('kartu').animate([dariKartu(),{transform:'none',opacity:1}],{duration:gerak(),easing:'cubic-bezier(.22,1,.36,1)'});
+                $('balik').focus({preventScroll:true});
+            };
+            const kembali=()=>{
+                if(sibuk||$('prof').hidden)return;
+                sibuk=true;
+                const x=$('kartu').animate([{transform:'none',opacity:1},{...dariKartu(),opacity:0}],{
+                    duration:gerak()*.7,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'
+                });
+                x.onfinish=()=>{
+                    $('prof').hidden=true;
+                    x.cancel();
+                    sibuk=false;
+                    asal.focus({preventScroll:true})
+                };
+            };
+            const susun=buka=>{
+                const c=[...deck.children],n=c.length,w=deck.offsetWidth;
+                if(buka&&!deck.classList.contains('open'))mekar=performance.now();
+                deck.classList.toggle('open',buka);
+                c.forEach((e,i)=>{
+                    e.style.opacity=buka||i<3?1:0;
+                    e.style.transform=buka?`translateX(${(i-(n-1)/2)*w*.37}px) rotateY(-42deg)`
+                    :`translate3d(0,${-Math.min(i,2)*w*.075}px,${-i*3}px) scale(${1-Math.min(i,2)*.085})`;
+                    if(!buka)e.classList.remove('on');
+                });
+            };
+            const pilih=b=>[...deck.children].forEach(e=>e.classList.toggle('on',e===b));
+            const buka=d=>{
+                const n=d.anggota.length;
+                $('judul').textContent=d.nama;
+                deck.style.setProperty('--w',Math.min(300,innerWidth*.9/(1+.37*(n-1)),innerHeight*.5)+'px');
+                deck.replaceChildren(...d.anggota.map((m,i)=>{
+                    const b=document.createElement('button'),g=document.createElement('span'),p=document.createElement('span'),tip=document.createElement('span');
+                    b.className='m';
+                    b.style.zIndex=n-i;
+                    p.className='foto';
+                    tip.className='tip';
+                    tip.textContent=String(i+1).padStart(2,'0')+'  '+m.nama;
+                    b.setAttribute('aria-label',m.nama);
+                    if(m.foto)p.style.backgroundImage=`url("${m.foto}")`;
+                    else{
+                        p.style.backgroundColor=WARNA[i%6];
+                        p.textContent=m.nama.split(' ').slice(0,2).map(x=>x[0]).join('')
+                    }
+                    g.append(p,tip);
+                    b.append(g);
+                    b.onpointerenter=b.onfocus=()=>{if(deck.classList.contains('open'))pilih(b)};
+                    b.onclick=()=>{
+                        if(!deck.classList.contains('open'))susun(true);
+                        else if(performance.now()-mekar>350)profil(b,m,d);
+                    };
+                    return b
+                }));
+                $('prof').hidden=true;
+                sibuk=false;
+                $('dlg').showModal();
+                susun(false);
+                clearTimeout(timer);
+                timer=setTimeout(()=>susun(true),550);
+            };
+            deck.onpointerenter=()=>{
+                clearTimeout(timer);
+                timer=setTimeout(()=>susun(true),120)
+            };
+            deck.onpointerleave=e=>{
+                if(e.pointerType==='mouse'&&$('prof').hidden){
+                    clearTimeout(timer);
+                    susun(false)
+                }
+            };
+            G.forEach((e,i)=>{
+                e.classList.add('pick');
+                e.tabIndex=0;
+                e.setAttribute('role','button');
+                e.setAttribute('aria-label','Lihat anggota '+DIVISI[i].nama);
+                e.onclick=()=>buka(DIVISI[i]);
+                e.onkeydown=ev=>{
+                    if(ev.key==='Enter'||ev.key===' '){
+                        ev.preventDefault();
+                        buka(DIVISI[i])
+                    }
+                };
+            });
+            $('tutup').onclick=()=>$('dlg').close();
+            $('dlg').onclick=ev=>{if(ev.target===$('dlg'))$('dlg').close()};
+            $('dlg').onclose=()=>clearTimeout(timer);
+            $('balik').onclick=kembali;
+            $('prof').onclick=e=>{if(e.target===$('prof'))kembali()};
+            $('dlg').oncancel=e=>{
+                if(!$('prof').hidden){
+                    e.preventDefault();
+                    kembali()
+                }
+            };
+            // diputar otomatis sekali per kunjungan, saat area animasi di-scroll ke layar
+            new ResizeObserver(()=>{
+                if(!host.getClientRects().length){
+                    // halaman ditutup: siap diputar lagi pada kunjungan berikutnya
+                    sudah=false;
+                    cancelAnimationFrame(raf);
+                    raf=0;
+                    return;
+                }
+                ukur();
+                if(!raf)frame(sudah?t0??0:0);
+            }).observe(host);
+            new IntersectionObserver(([e])=>{
+                const cukup=Math.min(e.boundingClientRect.height,innerHeight)*.75;
+                if(!sudah&&e.isIntersecting&&e.intersectionRect.height>=cukup){
+                    sudah=true;
+                    document.fonts.load('500 40px \'The Seasons\'').catch(()=>{}).then(putar);
+                }
+            },{threshold:Array.from({length:21},(_,i)=>i/20)}).observe(host);
+            addEventListener('hashchange',()=>$('dlg').close());
+        })();
+    </script>
+
+    <!-- Navigasi sub-halaman Profil -->
+    <script>
+        (()=>{
+            const header=document.getElementById('main-header');
+            const ukur=()=>document.documentElement.style.setProperty('--tinggi-header',header.offsetHeight+'px');
+            new ResizeObserver(ukur).observe(header);
+            ukur();
+            // pindah sub-halaman saat sudah scroll jauh: kembali ke awal isinya
+            const nav=document.querySelector('#profil-pondok aside');
+            nav.querySelectorAll('[data-profil-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+                const awal=nav.parentElement.getBoundingClientRect().top+scrollY-header.offsetHeight;
+                if(scrollY>awal)scrollTo({top:awal,behavior:'smooth'});
+            }));
+        })();
+    </script>
+</body>
+</html>
